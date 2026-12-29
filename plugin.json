@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-jb",
+  "displayName": "agy-jb",
+  "version": "1.0.0",
+  "description": "Personal local workbench plugin for Google Antigravity: English-only operating policy agent, local TASK:<id> and /go draft MCP server, plaintext guard hook, and toolbar/sidebar panel.",
+  "logo": "assets/agy-jb-dark.svg",
+  "author": {
+    "name": "ty-papa",
+    "url": "https://github.com/ty-papa"
+  },
+  "license": "MIT",
+  "keywords": [
+    "workbench",
+    "antigravity",
+    "agy",
+    "agent",
+    "sidecar",
+    "mcp",
+    "task"
+  ],
+  "suggestedPrompts": [
+    "/go",
+    "Execute according to the workspace operating policy and deliver the complete result."
+  ],
+  "homepage": "https://github.com/ty-papa/agy-jb",
+  "repository": "https://github.com/ty-papa/agy-jb"
+}

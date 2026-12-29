@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agy-jb Manager</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/preload.js"></script>
+</head>
+<body>
+  <main class="panel panel-wide">
+    <header class="topbar">
+      <div class="brand-row">
+        <h1>agy-jb</h1>
+        <span id="task-count-badge" class="badge">0 tasks</span>
+      </div>
+      <nav class="seg" aria-label="View">
+        <a class="seg-item" href="/">Compact</a>
+        <a class="seg-item active" href="/full">Manage</a>
+      </nav>
+    </header>
+
+    <section class="composer" aria-label="Draft editor">
+      <div class="composer-top">
+        <p class="section-label">Draft (/go)</p>
+        <span id="draft-path-label" class="muted-count mono"></span>
+      </div>
+      <textarea id="draft-input" class="editor editor-tall" placeholder="Reusable task prompt invoked via /go..."></textarea>
+      <div class="composer-bar">
+        <button id="save-draft-btn" class="btn" type="button">Save draft</button>
+        <span id="draft-status" class="muted-count"></span>
+      </div>
+    </section>
+
+    <section class="composer" aria-label="Stored tasks">
+      <div class="composer-top">
+        <p class="section-label">Stored tasks</p>
+        <div class="row">
+          <input id="task-search" class="search-input" type="search" placeholder="Filter tasks...">
+          <button id="refresh-tasks-btn" class="btn-ghost" type="button">Refresh</button>
+        </div>
+      </div>
+      <div id="tasks-list" class="tasks-list"></div>
+    </section>
+  </main>
+  <script src="/full.js"></script>
+</body>
+</html>

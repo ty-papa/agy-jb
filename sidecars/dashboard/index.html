@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agy-jb</title>
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/preload.js"></script>
+</head>
+<body>
+  <main class="panel">
+    <header class="topbar">
+      <div class="brand-row">
+        <h1>agy-jb</h1>
+        <span id="status-badge" class="badge">checking</span>
+      </div>
+      <nav class="seg" aria-label="View">
+        <a class="seg-item active" href="/">Compact</a>
+        <a class="seg-item" href="/full">Manage</a>
+      </nav>
+    </header>
+
+    <div id="banners" class="banners" hidden></div>
+
+    <section class="composer" aria-label="Task composer">
+      <div class="composer-top">
+        <p class="section-label">Task</p>
+        <span id="char-count" class="muted-count">0</span>
+      </div>
+      <textarea id="task-input" class="editor" placeholder="Write the task to dispatch as TASK:<id>..."></textarea>
+      <div class="composer-bar">
+        <button id="submit-btn" class="btn" type="button">
+          <span id="submit-btn-label">Send</span>
+        </button>
+        <span class="kbd-hint">Ctrl/Cmd + Enter</span>
+      </div>
+      <div class="mode-line">
+        <span class="sub">Submit mode</span>
+        <div class="seg" role="group" aria-label="Submit mode">
+          <button type="button" class="seg-item" data-submit-mode="send">Send</button>
+          <button type="button" class="seg-item" data-submit-mode="pill">Pill</button>
+          <button type="button" class="seg-item" data-submit-mode="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="result-stack" class="result-stack" hidden>
+      <div id="token-bar" class="token-bar" hidden>
+        <div>
+          <span class="token-label">Task token</span>
+          <code id="token-text" class="token-value"></code>
+        </div>
+        <button id="token-copy-btn" class="btn-ghost" type="button">Copy</button>
+      </div>
+      <p id="status-line" class="status-line" role="status" hidden></p>
+    </div>
+
+    <details class="settings">
+      <summary>Settings &amp; shortcuts</summary>
+      <div class="settings-body">
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Policy doctrine</div>
+            <div class="setting-desc">When off, keeps the tools whitelist; takes effect on new sessions.</div>
+          </div>
+          <input id="inject-toggle" type="checkbox">
+        </label>
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Plaintext guard</div>
+            <div class="setting-desc">Blocks accidental direct plaintext on first turn of workbench sessions.</div>
+          </div>
+          <input id="guard-toggle" type="checkbox">
+        </label>
+        <div class="setting-row">
+          <div style="min-width:0">
+            <div class="setting-title">Draft path (/go)</div>
+            <div id="draft-path" class="setting-desc mono"></div>
+          </div>
+          <button id="copy-draft-path" class="btn-ghost" type="button">Copy</button>
+        </div>
+      </div>
+    </details>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

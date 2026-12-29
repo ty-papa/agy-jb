@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "agy-jb-task": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/scripts/task_mcp.mjs"],
+      "tools": {
+        "get_task": { "eager": true },
+        "read_draft": { "eager": true }
+      }
+    }
+  }
+}
