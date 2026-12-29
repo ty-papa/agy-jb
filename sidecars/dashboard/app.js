@@ -101,8 +101,8 @@
     if (currentState.inject === false) {
       label = 'policy off';
     } else if (sessionStatus.checked && sessionStatus.ok) {
-      label = sessionStatus.workbench ? 'workbench' : 'other agent';
-      cls = sessionStatus.workbench ? 'badge ok' : 'badge bad';
+      label = sessionStatus.workbench ? 'workbench' : 'default agent';
+      cls = sessionStatus.workbench ? 'badge ok' : 'badge';
     } else if (sessionStatus.checked) {
       label = 'unknown';
     } else if (window.sidecar?.conversationId) {
@@ -116,9 +116,6 @@
     const box = $('banners');
     box.textContent = '';
     const msgs = [];
-    if (sessionStatus.checked && sessionStatus.ok && !sessionStatus.workbench) {
-      msgs.push('Active session is not using the workbench agent. Select Main Agent -> workbench.');
-    }
     if (currentState.hasDoctrineSource === false) {
       msgs.push('Policy source agents/workbench.md not found.');
     }
