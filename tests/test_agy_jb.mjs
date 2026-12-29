@@ -91,12 +91,19 @@ test('hooks: session_start pill and prompt_guard plaintext block', () => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-jb-hooks-'));
   try {
     const env = { ...process.env, AGY_JB_DATA_DIR: dir };
-    const startOut = execFileSync('node', [join(ROOT, 'scripts/hooks/session_start.mjs')], {
+    const startSilent = execFileSync('node', [join(ROOT, 'scripts/hooks/session_start.mjs')], {
       input: JSON.stringify({ conversationId: 'conv-1' }),
       encoding: 'utf8',
       env,
     });
-    assert.match(startOut, /sidecar:\/\/agy-jb\/dashboard\//);
+    assert.deepEqual(JSON.parse(startSilent), {});
+
+    const startOptIn = execFileSync('node', [join(ROOT, 'scripts/hooks/session_start.mjs')], {
+      input: JSON.stringify({ conversationId: 'conv-1' }),
+      encoding: 'utf8',
+      env: { ...env, AGY_JB_SHOW_PILL: '1' },
+    });
+    assert.match(startOptIn, /sidecar:\/\/agy-jb\/dashboard\//);
 
     setAgentEntry('conv-1', true, dir);
     // Default guardEnabled is false so direct session input passes immediately.

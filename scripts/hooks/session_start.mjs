@@ -23,7 +23,7 @@ function main() {
       // Non-fatal queue error.
     }
   }
-  if (process.env.AGY_JB_NO_PILL === '1') {
+  if (process.env.AGY_JB_SHOW_PILL !== '1') {
     process.stdout.write('{}\n');
     return;
   }
