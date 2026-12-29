@@ -26,14 +26,22 @@
     <section class="composer" aria-label="Task composer">
       <div class="composer-top">
         <p class="section-label">Task</p>
-        <span id="char-count" class="muted-count">0</span>
+        <div class="row">
+          <span id="char-count" class="muted-count">0</span>
+          <button id="save-preset-btn" class="btn-link" type="button">+ Preset</button>
+        </div>
       </div>
-      <textarea id="task-input" class="editor" placeholder="Write the task to dispatch as TASK:<id>..."></textarea>
+      <div id="presets-bar" class="chips" hidden></div>
+      <textarea id="task-input" class="editor" placeholder="Write the task to dispatch as TASK:<id> or render as PNG..."></textarea>
       <div class="composer-bar">
-        <button id="submit-btn" class="btn" type="button">
-          <span id="submit-btn-label">Send</span>
-        </button>
-        <span class="kbd-hint">Ctrl/Cmd + Enter</span>
+        <div class="row">
+          <button id="submit-btn" class="btn" type="button">
+            <span id="submit-btn-label">Send</span>
+          </button>
+          <button id="image-btn" class="btn-ghost" type="button" title="Render text as PNG and copy to clipboard (Cmd/Ctrl+Shift+Enter)">PNG</button>
+          <button id="go-btn" class="btn-ghost" type="button" title="Send /go to execute draft.md">Run /go</button>
+        </div>
+        <span class="kbd-hint">Cmd/Ctrl+Enter</span>
       </div>
       <div class="mode-line">
         <span class="sub">Submit mode</span>
@@ -54,7 +62,22 @@
         <button id="token-copy-btn" class="btn-ghost" type="button">Copy</button>
       </div>
       <p id="status-line" class="status-line" role="status" hidden></p>
+      <div id="preview-wrap" class="preview-wrap" hidden>
+        <div class="composer-top">
+          <span class="token-label">PNG preview (copied to clipboard)</span>
+          <button id="preview-close-btn" class="btn-link" type="button">Hide</button>
+        </div>
+        <img id="image-preview" class="preview-img" alt="Rendered task PNG">
+      </div>
     </div>
+
+    <section id="recent-section" class="composer" aria-label="Recent tasks" hidden>
+      <div class="composer-top">
+        <p class="section-label">Recent tasks</p>
+        <button id="recent-refresh-btn" class="btn-link" type="button">Refresh</button>
+      </div>
+      <div id="recent-list" class="recent-list"></div>
+    </section>
 
     <details class="settings">
       <summary>Settings &amp; shortcuts</summary>
@@ -69,7 +92,7 @@
         <label class="setting-row">
           <div>
             <div class="setting-title">Plaintext guard</div>
-            <div class="setting-desc">Blocks accidental direct plaintext on first turn of workbench sessions.</div>
+            <div class="setting-desc">Off by default so you can type directly in any session. Turn on to block first-turn plaintext.</div>
           </div>
           <input id="guard-toggle" type="checkbox">
         </label>

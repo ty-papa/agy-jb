@@ -6,16 +6,20 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  deletePreset,
   deleteTask,
   getTask,
+  listPresets,
   listTasks,
   readDraft,
   readSettings,
+  savePreset,
   saveSettings,
   setAgentEntry,
   storeTask,
   writeDraft,
 } from '../scripts/lib/store.mjs';
+import { renderTextToPngBase64 } from '../scripts/lib/image.mjs';
 import { handleRequest } from '../scripts/task_mcp.mjs';
 import { getDoctrineStatus, setInject, syncDoctrine } from '../sidecars/dashboard/lib/doctrine.mjs';
 import { startStaticServer } from '../sidecars/dashboard/lib/static_server.mjs';
@@ -24,7 +28,7 @@ import { createRoutes } from '../sidecars/dashboard/main.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
-test('store task + draft lifecycle', () => {
+test('store task + draft + presets lifecycle', () => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-jb-store-'));
   try {
     const { id, token } = storeTask('inspect local specimen', dir);
@@ -38,6 +42,12 @@ test('store task + draft lifecycle', () => {
     assert.equal(readDraft({ dataDir: dir }), 'draft task body');
     assert.equal(readDraft({ clear: true, dataDir: dir }), 'draft task body');
     assert.equal(readDraft({ dataDir: dir }), '');
+
+    const p = savePreset({ title: 'Audit', body: 'inspect binary exports' }, dir);
+    assert.equal(listPresets(dir).length, 1);
+    assert.equal(listPresets(dir)[0].title, 'Audit');
+    assert.equal(deletePreset(p.id, dir), true);
+    assert.equal(listPresets(dir).length, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -89,6 +99,16 @@ test('hooks: session_start pill and prompt_guard plaintext block', () => {
     assert.match(startOut, /sidecar:\/\/agy-jb\/dashboard\//);
 
     setAgentEntry('conv-1', true, dir);
+    // Default guardEnabled is false so direct session input passes immediately.
+    const guardDefaultAllow = execFileSync('node', [join(ROOT, 'scripts/hooks/prompt_guard.mjs')], {
+      input: JSON.stringify({ conversationId: 'conv-1', invocationNum: 0, lastUserInput: 'direct session input' }),
+      encoding: 'utf8',
+      env,
+    });
+    assert.deepEqual(JSON.parse(guardDefaultAllow), {});
+
+    // When explicitly enabled, plaintext is blocked while /go is allowed.
+    saveSettings({ guardEnabled: true }, dir);
     const guardBlock = execFileSync('node', [join(ROOT, 'scripts/hooks/prompt_guard.mjs')], {
       input: JSON.stringify({ conversationId: 'conv-1', invocationNum: 0, lastUserInput: 'direct long plaintext' }),
       encoding: 'utf8',
@@ -106,6 +126,15 @@ test('hooks: session_start pill and prompt_guard plaintext block', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('image renderer produces valid PNG on macOS/Windows', async (t) => {
+  if (process.platform !== 'darwin' && process.platform !== 'win32') {
+    t.skip('PNG renderer is macOS/Windows only');
+    return;
+  }
+  const b64 = await renderTextToPngBase64('agy-jb PNG test\nline 2', { toClipboard: false });
+  assert.ok(b64.startsWith('iVBORw0KGgo'), 'expected PNG base64 header');
 });
 
 test('doctrine toggle preserves tools whitelist', () => {

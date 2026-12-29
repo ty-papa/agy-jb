@@ -28,9 +28,25 @@
       </div>
       <textarea id="draft-input" class="editor editor-tall" placeholder="Reusable task prompt invoked via /go..."></textarea>
       <div class="composer-bar">
-        <button id="save-draft-btn" class="btn" type="button">Save draft</button>
+        <div class="row">
+          <button id="save-draft-btn" class="btn" type="button">Save draft</button>
+          <button id="run-draft-btn" class="btn-ghost" type="button">Save &amp; Run /go</button>
+        </div>
         <span id="draft-status" class="muted-count"></span>
       </div>
+    </section>
+
+    <section class="composer" aria-label="Prompt presets">
+      <div class="composer-top">
+        <p class="section-label">Prompt presets</p>
+        <span id="preset-status" class="muted-count"></span>
+      </div>
+      <div class="row">
+        <input id="preset-title" class="search-input" style="flex:1" type="text" placeholder="Preset name (e.g. RE audit)">
+        <button id="add-preset-btn" class="btn" type="button">Save preset</button>
+      </div>
+      <textarea id="preset-body" class="editor" style="min-height:76px" placeholder="Preset prompt text..."></textarea>
+      <div id="presets-list" class="tasks-list"></div>
     </section>
 
     <section class="composer" aria-label="Stored tasks">

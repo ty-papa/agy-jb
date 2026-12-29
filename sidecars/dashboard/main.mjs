@@ -4,19 +4,23 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  deletePreset,
   deleteTask,
   drainSessionQueue,
   enqueueSession,
   getDataDir,
   getDraftPath,
   getTask,
+  listPresets,
   listTasks,
   readDraft,
   readSettings,
+  savePreset,
   saveSettings,
   storeTask,
   writeDraft,
 } from '../../scripts/lib/store.mjs';
+import { renderTextToPngBase64 } from '../../scripts/lib/image.mjs';
 import { conversationMeta, drainQueuedSessions, resolveAgent } from './lib/agent_state.mjs';
 import { getDoctrineStatus, setInject, syncDoctrine } from './lib/doctrine.mjs';
 import { startStaticServer } from './lib/static_server.mjs';
@@ -102,6 +106,17 @@ export function createRoutes({ app = null } = {}) {
   });
   api('/api/draft', 'GET', () => ({ ok: true, path: getDraftPath(DATA_DIR), text: readDraft({ dataDir: DATA_DIR }) }));
   api('/api/draft', 'POST', (data) => ({ ok: true, path: writeDraft(String(data?.text ?? ''), DATA_DIR) }));
+  api('/api/presets', 'GET', () => ({ ok: true, items: listPresets(DATA_DIR) }));
+  api('/api/preset', 'POST', (data) => ({
+    ok: true,
+    item: savePreset({ id: data?.id, title: data?.title, body: data?.body }, DATA_DIR),
+  }));
+  api('/api/preset/delete', 'POST', (data) => ({ ok: true, deleted: deletePreset(data?.id, DATA_DIR) }));
+  api('/api/image', 'POST', async (data) => {
+    const toClipboard = data?.toClipboard === true;
+    const base64 = await renderTextToPngBase64(String(data?.text ?? ''), { toClipboard });
+    return { ok: true, base64, copied: toClipboard };
+  });
   api('/api/meta', 'GET', (data) => conversationMeta(data?.session, { app }));
 
   return { pages, apis };

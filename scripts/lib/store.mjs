@@ -52,6 +52,10 @@ export function getGuardOffFile(dataDir = getDataDir()) {
   return join(dataDir, '.no-guard');
 }
 
+export function getPresetsFile(dataDir = getDataDir()) {
+  return join(dataDir, 'presets.json');
+}
+
 export function safeSessionId(raw) {
   return String(raw ?? '').trim().replace(SESSION_SAFE_RE, '').slice(0, 64);
 }
@@ -254,10 +258,14 @@ export function drainSessionQueue(dataDir = getDataDir()) {
 export function readSettings(dataDir = getDataDir()) {
   const raw = readJson(getStateFile(dataDir), {});
   const submitMode = ['send', 'pill', 'copy'].includes(raw.submitMode) ? raw.submitMode : 'send';
+  // Plaintext guard defaults to OFF so users can type directly in any session without interruption.
+  const guardEnabled = typeof raw.guardEnabled === 'boolean'
+    ? raw.guardEnabled
+    : false;
   return {
     inject: raw.inject !== false,
     submitMode,
-    guardEnabled: !existsSync(getGuardOffFile(dataDir)),
+    guardEnabled,
   };
 }
 
@@ -268,11 +276,39 @@ export function saveSettings(patch, dataDir = getDataDir()) {
   if (typeof patch.submitMode === 'string' && ['send', 'pill', 'copy'].includes(patch.submitMode)) {
     next.submitMode = patch.submitMode;
   }
-  atomicWriteText(getStateFile(dataDir), JSON.stringify(next, null, 2));
   if (typeof patch.guardEnabled === 'boolean') {
-    const offFile = getGuardOffFile(dataDir);
-    if (patch.guardEnabled) rmSync(offFile, { force: true });
-    else atomicWriteText(offFile, 'plaintext guard disabled\n');
+    next.guardEnabled = patch.guardEnabled;
   }
+  atomicWriteText(getStateFile(dataDir), JSON.stringify(next, null, 2));
   return readSettings(dataDir);
+}
+
+export function listPresets(dataDir = getDataDir()) {
+  const raw = readJson(getPresetsFile(dataDir), []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((p) => p && typeof p.id === 'string' && typeof p.title === 'string' && typeof p.body === 'string');
+}
+
+export function savePreset({ id = '', title, body }, dataDir = getDataDir()) {
+  const cleanTitle = String(title ?? '').trim().slice(0, 80);
+  const cleanBody = String(body ?? '');
+  if (!cleanTitle) throw new Error('preset title is required');
+  if (!cleanBody.trim()) throw new Error('preset body is required');
+  const items = listPresets(dataDir);
+  const cleanId = String(id ?? '').trim() || randomBytes(6).toString('hex');
+  const nextItem = { id: cleanId, title: cleanTitle, body: cleanBody, updatedAt: Date.now() };
+  const idx = items.findIndex((p) => p.id === cleanId);
+  if (idx >= 0) items[idx] = nextItem;
+  else items.unshift(nextItem);
+  atomicWriteText(getPresetsFile(dataDir), JSON.stringify(items.slice(0, 50), null, 2));
+  return nextItem;
+}
+
+export function deletePreset(id, dataDir = getDataDir()) {
+  const target = String(id ?? '').trim();
+  const items = listPresets(dataDir);
+  const next = items.filter((p) => p.id !== target);
+  if (next.length === items.length) return false;
+  atomicWriteText(getPresetsFile(dataDir), JSON.stringify(next, null, 2));
+  return true;
 }
