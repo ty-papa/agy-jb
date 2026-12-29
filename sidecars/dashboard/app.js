@@ -217,7 +217,13 @@
       const res = await api('/api/image', { method: 'POST', body: { text, toClipboard: true } });
       if (seq !== imageSeq) return;
       if (!res.ok) throw new Error(res.error || 'render failed');
-      $('image-preview').src = `data:image/png;base64,${res.base64}`;
+      const slot = $('image-preview-slot');
+      slot.textContent = '';
+      const img = document.createElement('img');
+      img.className = 'preview-img';
+      img.alt = 'Rendered task PNG';
+      img.src = `data:image/png;base64,${res.base64}`;
+      slot.appendChild(img);
       $('preview-wrap').hidden = false;
       setStatus(res.copied ? 'PNG copied to clipboard. Paste directly in chat.' : 'PNG rendered.', 'ok');
     } catch (err) {
