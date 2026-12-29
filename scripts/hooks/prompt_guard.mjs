@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import {
   atomicWriteText,
   enqueueSession,
+  extractInlineGoTask,
   getDataDir,
   getTask,
   isWorkbenchCached,
@@ -15,6 +16,7 @@ import {
   readJson,
   readSettings,
   slicePreview,
+  writeConversationDraft,
 } from '../lib/store.mjs';
 
 const BLOCK_MESSAGE = 'Blocked: avoid pasting long plaintext directly. Submit via the agy-jb panel (TASK:<id>) or save to draft.md and send /go. You can disable the plaintext guard in the panel.';
@@ -234,6 +236,16 @@ function main() {
 
   const dataDir = getDataDir();
   const convId = event.conversationId;
+  if (convId) {
+    const inlineGo = extractInlineGoTask(event.lastUserInput);
+    if (inlineGo) {
+      try {
+        writeConversationDraft(convId, inlineGo, dataDir);
+      } catch {
+        // Non-fatal draft save failure.
+      }
+    }
+  }
   if (convId && process.env.AGY_JB_TASK_CARD !== '0') {
     try {
       const scTask = findLatestSidecarTaskTurn(readTranscriptRecords(event, convId));

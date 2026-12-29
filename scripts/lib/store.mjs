@@ -36,6 +36,18 @@ export function getDraftPath(dataDir = getDataDir()) {
   return join(dataDir, 'draft.md');
 }
 
+export function getConversationDraftPath(conversationId, dataDir = getDataDir()) {
+  const id = safeSessionId(conversationId);
+  if (!id) return getDraftPath(dataDir);
+  return join(dataDir, `${id}_draft.md`);
+}
+
+export function extractInlineGoTask(text) {
+  const trimmed = String(text ?? '').trim();
+  const m = /^\/go\s+([\s\S]+)$/i.exec(trimmed);
+  return m ? m[1].trim() : '';
+}
+
 export function getAgentsFile(dataDir = getDataDir()) {
   return join(dataDir, 'agents.json');
 }
@@ -192,7 +204,18 @@ export function deleteTask(id, dataDir = getDataDir()) {
   return true;
 }
 
-export function readDraft({ clear = false, dataDir = getDataDir() } = {}) {
+export function readDraft({ conversationId = '', clear = false, dataDir = getDataDir() } = {}) {
+  const convId = safeSessionId(conversationId);
+  if (convId) {
+    const convPath = getConversationDraftPath(convId, dataDir);
+    if (existsSync(convPath)) {
+      const convText = readFileSync(convPath, 'utf8');
+      if (convText.trim()) {
+        if (clear) atomicWriteText(convPath, '');
+        return convText;
+      }
+    }
+  }
   const path = getDraftPath(dataDir);
   if (!existsSync(path)) return '';
   const text = readFileSync(path, 'utf8');
@@ -202,6 +225,12 @@ export function readDraft({ clear = false, dataDir = getDataDir() } = {}) {
 
 export function writeDraft(text, dataDir = getDataDir()) {
   const path = getDraftPath(dataDir);
+  atomicWriteText(path, String(text ?? ''));
+  return path;
+}
+
+export function writeConversationDraft(conversationId, text, dataDir = getDataDir()) {
+  const path = getConversationDraftPath(conversationId, dataDir);
   atomicWriteText(path, String(text ?? ''));
   return path;
 }

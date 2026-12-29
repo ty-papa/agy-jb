@@ -130,6 +130,10 @@ test('hooks: session_start pill and prompt_guard plaintext block', () => {
       env,
     });
     assert.deepEqual(JSON.parse(guardInlineGo), {});
+    assert.equal(readFileSync(join(dir, 'conv-1_draft.md'), 'utf8'), 'inspect local binary');
+    assert.equal(readDraft({ conversationId: 'conv-1', dataDir: dir }), 'inspect local binary');
+    writeDraft('global fallback draft', dir);
+    assert.equal(readDraft({ conversationId: 'conv-other', dataDir: dir }), 'global fallback draft');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

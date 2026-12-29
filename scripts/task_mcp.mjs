@@ -29,11 +29,12 @@ const TOOLS = [
   },
   {
     name: 'read_draft',
-    description: 'Read the current draft task from the local agy-jb draft.md file (triggered by /go).',
+    description: 'Read the current draft task from <conversation_id>_draft.md (auto-saved from /go <task>) or fallback to draft.md.',
     inputSchema: {
       type: 'object',
       properties: {
-        clear: { type: 'boolean', description: 'Optional: clear draft.md after reading.' },
+        conversation_id: { type: 'string', description: 'Optional: current conversation ID to read <conversation_id>_draft.md.' },
+        clear: { type: 'boolean', description: 'Optional: clear the draft file after reading.' },
       },
       additionalProperties: false,
     },
@@ -76,7 +77,10 @@ export function handleRequest(req) {
         return toolResult(id, text);
       }
       if (name === 'read_draft') {
-        const text = readDraft({ clear: args.clear === true });
+        const text = readDraft({
+          conversationId: String(args.conversation_id || ''),
+          clear: args.clear === true,
+        });
         if (!text.trim()) return toolResult(id, `draft is empty (${getDraftPath()})`, true);
         return toolResult(id, text);
       }
