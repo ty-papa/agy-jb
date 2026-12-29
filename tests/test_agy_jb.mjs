@@ -123,6 +123,13 @@ test('hooks: session_start pill and prompt_guard plaintext block', () => {
       env,
     });
     assert.deepEqual(JSON.parse(guardAllow), {});
+
+    const guardInlineGo = execFileSync('node', [join(ROOT, 'scripts/hooks/prompt_guard.mjs')], {
+      input: JSON.stringify({ conversationId: 'conv-1', invocationNum: 0, lastUserInput: '/go inspect local binary' }),
+      encoding: 'utf8',
+      env,
+    });
+    assert.deepEqual(JSON.parse(guardInlineGo), {});
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

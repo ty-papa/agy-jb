@@ -16,7 +16,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 export const TOKEN_PREFIX = 'TASK:';
 export const TOKEN_ID_RE = /^[a-z0-9]{8,16}$/;
 export const FULL_TOKEN_RE = /^TASK:([a-z0-9]{8,16})$/;
-export const GO_TRIGGER_RE = /^\/go$/i;
+export const GO_TRIGGER_RE = /^\/go(?:\s+[\s\S]+)?$/i;
 export const AGENT_TTL_MS = 10 * 60 * 1000;
 export const TASK_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const TASK_MAX_COUNT = 200;
